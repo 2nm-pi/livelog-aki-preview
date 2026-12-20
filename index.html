@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiveLog - あきたす確認用プレビュー</title>
+  <style>
+    :root {
+      --bg: #FFF9EE;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF2D9;
+      --text: #362916;
+      --text-muted: #7C6545;
+      --border: #F2DFBC;
+
+      --c-me: #A883A9;
+      --c-me-bg: #F6EEF7;
+      --c-husband: #859A93;
+      --c-husband-bg: #EEF3F1;
+      --c-aki: #E9A02A;
+      --c-aki-bg: #FFF5E4;
+      --c-shiori: #5D4E72;
+      --c-shiori-bg: #EFEBF5;
+
+      --accent: #E9A02A;
+      --accent-soft: #FFF5E4;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(92, 62, 18, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 92px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 249, 238, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .viewer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .review-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #FFFDF9;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(233, 160, 42, 0.22);
+      background: #FFFFFF;
+    }
+
+    textarea { min-height: 86px; resize: vertical; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(233, 160, 42, 0.28);
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .genre-chip {
+      border: 1px solid var(--border);
+      background: #FFFDF9;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .genre-chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .mini-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .live-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .live-card.overdue-plan {
+      background: #FFF1F3;
+      border-color: #F3C2C9;
+    }
+
+    .live-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .member-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-done {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .status-plan {
+      background: #FFF7E4;
+      color: #8A5A08;
+      border: 1px dashed #E5B966;
+    }
+
+    .status-overdue {
+      background: #FFE2E6;
+      color: #9E2A3B;
+      border: 1px solid #F3B8C0;
+    }
+
+    .status-other {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .artist-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 2px 0 4px;
+    }
+
+    .tour-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .memo-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-attend {
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-sub {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-sub.danger:hover {
+      color: #B42338;
+      border-color: #F3C4CA;
+      background: #FFF5F6;
+    }
+
+    .filter-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .compare-col {
+      border-radius: var(--radius-md);
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .compare-col--aki { background: var(--c-aki-bg); }
+    .compare-col--me  { background: var(--c-me-bg); }
+
+    .jp-map {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 3px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .pref-tile {
+      aspect-ratio: 1 / 1;
+      min-width: 0;
+      border-radius: 6px;
+      border: 1px solid rgba(54, 41, 22, 0.12);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 420px) {
+      .jp-map { gap: 2px; }
+      .pref-tile { font-size: 8px; border-radius: 4px; }
+    }
+
+    .pref-tile.visited {
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .pref-detail {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      font-size: 13px;
+    }
+
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .rank-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .rank-item:last-child { border-bottom: none; }
+
+    .story-pick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0 12px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .story-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      font-size: 12px;
+    }
+
+    .story-pick-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .story-pick-left input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .story-field-select {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .story-previews {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .story-canvas {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(54, 41, 22, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(233, 160, 42, 0.12);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>LiveLog</span>
+      </div>
+      <div class="viewer-pill">
+        <span class="color-dot" style="background:#E9A02A;"></span>
+        <span>あきたす（私：ちなぴ）</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="review-banner">
+      あきたす確認用プレビューです。項目・色合い・レイアウトを自由に触ってチェックできます（確認用なのでデータは保存・変更されません）。
+    </div>
+
+    <!-- 1. 記録する -->
+    <section id="tab-add">
+      <div class="card">
+        <h2 class="card-title">
+          <span>ライブを記録する</span>
+          <span class="member-badge" style="background:#FFF5E4;color:#B87408;">あきたす</span>
+        </h2>
+        <form id="liveForm" onsubmit="handlePreviewSubmit(event)">
+          <div class="form-grid">
+            <div>
+              <label for="statusInput">ステータス</label>
+              <select id="statusInput">
+                <option value="done">参戦</option>
+                <option value="plan">予定</option>
+                <option value="missed">行けず</option>
+                <option value="canceled">中止</option>
+                <option value="lost">落選</option>
+              </select>
+            </div>
+            <div>
+              <label for="dateInput">日付</label>
+              <input type="date" id="dateInput" required />
+            </div>
+
+            <div class="full">
+              <label for="artistInput">アーティスト / グループ名（複数の場合は / でつなぐ・スペースなし）</label>
+              <input type="text" id="artistInput" list="artistSuggestions" placeholder="例：RIZE/キュウソネコカミ" required />
+              <datalist id="artistSuggestions"></datalist>
+            </div>
+
+            <div class="full">
+              <label for="tourInput">公演名（任意）</label>
+              <input type="text" id="tourInput" placeholder="例：〇〇 TOUR 2026" />
+            </div>
+
+            <div class="full">
+              <label>ジャンル（複数選択可）</label>
+              <div class="chip-row" id="genreSelectChips"></div>
+            </div>
+
+            <div>
+              <label for="prefInput">都道府県</label>
+              <select id="prefInput"></select>
+            </div>
+            <div>
+              <label for="venueInput">会場名（複数の場合は / でつなぐ・スペースなし）</label>
+              <input type="text" id="venueInput" list="venueSuggestions" placeholder="例：日本武道館 または BIGCAT/Pangea" required />
+              <datalist id="venueSuggestions">
+                <option value="東京ドーム"></option>
+                <option value="京セラドーム"></option>
+                <option value="日本武道館"></option>
+                <option value="Kアリーナ"></option>
+              </datalist>
+            </div>
+
+            <div class="full">
+              <div class="chip-row" id="venuePresetChips" style="margin-top:0;"></div>
+            </div>
+
+            <div class="full">
+              <label for="memoInput">メモ</label>
+              <textarea id="memoInput" placeholder="座席・整番・感想など自由にメモ"></textarea>
+            </div>
+
+            <div class="full">
+              <button type="submit" class="btn-primary">記録を確認（プレビュー）</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. 一覧・共有 -->
+    <section id="tab-list" class="hidden">
+      <div class="chip-row" style="margin-bottom:10px;" id="listStatusChips"></div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div>
+          <select id="listYearFilter" onchange="renderList()"></select>
+        </div>
+        <div>
+          <input type="search" id="searchInput" placeholder="アーティスト・公演名・会場・メモで検索" oninput="renderList()" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <button type="button" class="btn-sub" id="filterDrawerToggle" onclick="toggleFilterDrawer()">絞り込み検索</button>
+      </div>
+      <div class="filter-drawer hidden" id="filterDrawer">
+        <label style="margin-bottom:6px;">その他のステータスで絞り込み</label>
+        <div class="chip-row" style="margin-top:0;" id="secondaryStatusChips"></div>
+      </div>
+
+      <div id="liveListContainer"></div>
+    </section>
+
+    <!-- 3. 分析 -->
+    <section id="tab-stats" class="hidden">
+      <div class="chip-row" style="margin-bottom:8px;" id="statsYearChips"></div>
+      <div class="chip-row" style="margin-bottom:14px;" id="statsModeChips"></div>
+
+      <div class="stats-grid" id="singleSummaryGrid">
+        <div class="stat-box">
+          <div class="stat-num" id="statCount">0</div>
+          <div class="stat-label">参戦回数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statPrefs">0</div>
+          <div class="stat-label">都道府県数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statArtists">0</div>
+          <div class="stat-label">アーティスト数</div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="compareSummaryCard">
+        <h2 class="card-title">2人比較まとめ（参戦のみ）</h2>
+        <div class="compare-grid" id="compareSummaryBody"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">月別参戦数（参戦のみ）</h2>
+        <div class="bar-list" id="monthlyBarList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">ジャンル内訳（参戦のみ・複数選択対応）</h2>
+        <div class="bar-list" id="genreBarList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">都道府県マップ（参戦のみ・タップで詳細）</h2>
+        <div class="jp-map" id="jpMapGrid"></div>
+        <div class="pref-detail" id="prefDetailBox">都道府県マスをタップすると、参戦回数と会場のGoogleマップ検索リンクが表示されます。</div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>よく行ったアーティスト</span>
+          <button type="button" class="btn-sub" id="rankingMoreBtn" onclick="toggleRankingLimit()">もっと見る（〜20位）</button>
+        </h2>
+        <ul class="rank-list" id="artistRanking"></ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">ストーリー画像生成（あきたすの参戦記録のみ）</h2>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:0;">
+          含めたい公演の ☑ を選び、公演ごとの表示（アーティスト名 / 公演名）を切り替えて9:16画像を生成できます。多い
